@@ -1,0 +1,5 @@
+Modelo,AUC-ROC,F1 (fraude),Precision,Recall,Accuracy
+logistic_regression,0.9711,0.1111,0.0591,0.9184,0.9747
+decision_tree,0.8641,0.8222,0.9024,0.7551,0.9994
+gradient_boosting,0.838,0.6549,0.5781,0.7551,0.9986
+RF RapidMiner (ref.),0.945,0.829,0.8421,0.8163,0.9994

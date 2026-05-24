@@ -1,0 +1,145 @@
+version: "3.8"
+
+# ─────────────────────────────────────────────
+#  TFM — Sistema de Scoring Crediticio y Fraude
+#  Stack: HDFS + Spark + MongoDB + Jupyter + FastAPI
+# ─────────────────────────────────────────────
+
+services:
+
+  # ── HDFS ─────────────────────────────────────
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: tfm_namenode
+    restart: unless-stopped
+    ports:
+      - "9870:9870"   # HDFS Web UI
+      - "9000:9000"   # HDFS RPC
+    environment:
+      - CLUSTER_NAME=tfm-cluster
+    env_file:
+      - ./hadoop/hadoop.env
+    volumes:
+      - namenode_data:/hadoop/dfs/name
+    networks:
+      - tfm_net
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: tfm_datanode
+    restart: unless-stopped
+    ports:
+      - "9864:9864"   # DataNode Web UI
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+    env_file:
+      - ./hadoop/hadoop.env
+    volumes:
+      - datanode_data:/hadoop/dfs/data
+    depends_on:
+      - namenode
+    networks:
+      - tfm_net
+
+  # ── SPARK ─────────────────────────────────────
+  spark-master:
+    image: bde2020/spark-master:3.3.0-hadoop3.3
+    container_name: tfm_spark_master
+    restart: unless-stopped
+    ports:
+      - "8080:8080"   # Spark Master Web UI
+      - "7077:7077"   # Spark RPC
+    environment:
+      - INIT_DAEMON_STEP=setup_spark
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+    volumes:
+      - ../data:/data
+      - ../src:/src
+    depends_on:
+      - namenode
+    networks:
+      - tfm_net
+
+  spark-worker:
+    image: bde2020/spark-worker:3.3.0-hadoop3.3
+    container_name: tfm_spark_worker
+    restart: unless-stopped
+    ports:
+      - "8081:8081"   # Spark Worker Web UI
+    environment:
+      - SPARK_MASTER=spark://spark-master:7077
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+    volumes:
+      - ../data:/data
+      - ../src:/src
+    depends_on:
+      - spark-master
+    networks:
+      - tfm_net
+
+  # ── MONGODB ───────────────────────────────────
+  mongodb:
+    image: mongo:6.0
+    container_name: tfm_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-tfm2026}
+      MONGO_INITDB_DATABASE: tfm_scoring
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - tfm_net
+
+  # ── JUPYTER LAB ───────────────────────────────
+  jupyter:
+    image: jupyter/pyspark-notebook:spark-3.3.0
+    container_name: tfm_jupyter
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - SPARK_MASTER=spark://spark-master:7077
+      - PYSPARK_PYTHON=/opt/conda/bin/python
+    volumes:
+      - ../notebooks:/home/jovyan/notebooks
+      - ../data:/home/jovyan/data
+      - ../src:/home/jovyan/src
+      - ../reports:/home/jovyan/reports
+    depends_on:
+      - spark-master
+    networks:
+      - tfm_net
+
+  # ── FASTAPI ───────────────────────────────────
+  fastapi:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.api
+    container_name: tfm_fastapi
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-tfm2026}@mongodb:27017/tfm_scoring?authSource=admin
+      - MODEL_PATH=/app/data/models
+    volumes:
+      - ../src:/app/src
+      - ../data/processed/models:/app/data/models
+    depends_on:
+      - mongodb
+    networks:
+      - tfm_net
+
+# ─────────────────────────────────────────────
+volumes:
+  namenode_data:
+  datanode_data:
+  mongodb_data:
+
+networks:
+  tfm_net:
+    driver: bridge

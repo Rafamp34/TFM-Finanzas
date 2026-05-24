@@ -1,0 +1,41 @@
+{
+  "overall_metrics": {
+    "f1_score": 0.8222222222222222,
+    "false_positive_rate": 0.00014068655036578504,
+    "false_negative_rate": 0.24489795918367346,
+    "selection_rate": 0.001439556195358309
+  },
+  "by_group": {
+    "f1_score": {
+      "Nivel_Alto": 0.8524590163934426,
+      "Nivel_Bajo": 0.8314606741573034,
+      "Nivel_Medio_Alto": 0.7368421052631579,
+      "Nivel_Medio_Bajo": 0.7272727272727273
+    },
+    "false_positive_rate": {
+      "Nivel_Alto": 0.0,
+      "Nivel_Bajo": 0.00042265426880811494,
+      "Nivel_Medio_Alto": 0.00014055801532082368,
+      "Nivel_Medio_Bajo": 0.0
+    },
+    "false_negative_rate": {
+      "Nivel_Alto": 0.2571428571428571,
+      "Nivel_Bajo": 0.1956521739130435,
+      "Nivel_Medio_Alto": 0.3,
+      "Nivel_Medio_Bajo": 0.42857142857142855
+    },
+    "selection_rate": {
+      "Nivel_Alto": 0.0018257144863422512,
+      "Nivel_Bajo": 0.003019238870945092,
+      "Nivel_Medio_Alto": 0.0006320668586277126,
+      "Nivel_Medio_Bajo": 0.0002808988764044944
+    }
+  },
+  "fairness_metrics": {
+    "demographic_parity_difference": 0.0027,
+    "equalized_odds_difference": 0.2329,
+    "dpd_interpretation": "EQUITATIVO",
+    "eod_interpretation": "SESGO DETECTADO"
+  },
+  "rgpd_note": "Análisis realizado con grupos sintéticos (cuartiles de Amount_scaled). En producción, los atributos sensibles deben gestionarse conforme al RGPD con base legal explícita (Art. 9 RGPD) y evaluación de impacto (DPIA)."
+}

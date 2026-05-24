@@ -1,0 +1,29 @@
+# ── Credenciales ──────────────────────────────────────────────────────────────
+.env
+
+# ── Datasets grandes (bajar de Kaggle: kaggle.com/datasets/mlg-ulb/creditcardfraud) ──
+data/raw/creditcard.csv
+data/raw/creditcard_augmented.csv
+data/processed/features_csv/creditcard_processed.csv
+entorno_spark/volumes/hdfs/creditcard.csv
+
+# ── Artefactos de Python ──────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.ipynb_checkpoints/
+
+# ── Entornos virtuales ────────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── IDEs ──────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ── Sistema operativo ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
