@@ -82,10 +82,12 @@ TFM_FINANZAS/
 │   ├── docker-compose.yaml
 │   └── volumes/hdfs/
 ├── memoria/
-│   └── TFM_05_Finanzas.pdf            ← guía/plantilla de la memoria
+│   └── TFM_Moncayo_Perez_Rafael_2526.pdf ← memoria del TFM
 ├── notebooks/
 │   ├── 01_EDA.ipynb                   ← análisis exploratorio
 │   └── 02_Preprocessing.ipynb        ← ETL con PySpark
+├── rapidminer/
+│   └── TFM_RapidMiner.rmp             ← proceso RF reproducible en RapidMiner Studio
 ├── reports/
 │   ├── figures/                       ← SHAP + Fairlearn plots
 │   └── powerbi/                       ← dashboard .pbix + CSVs
@@ -102,7 +104,6 @@ TFM_FINANZAS/
 │   └── utils/
 │       ├── export_to_powerbi.py
 │       └── generate_test_data.py
-├── context.md                         ← contexto completo del proyecto
 ├── requirements.txt
 └── .env
 ```
